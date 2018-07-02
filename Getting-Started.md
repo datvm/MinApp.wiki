@@ -45,11 +45,6 @@ Sometimes you may need to access the `RootUri` property of the Server. However t
 This is the `Startup()` code:
 
 ```
-            // Use another folder if needed (for example, release version require pre-compile)
-            // During dev, and even release, try to use absolute path from the Assembly in case they are at other places
-            // In my case, the running assembly (MinApp.Demo.ServerOnly) is in another folder
-            // So I need to use path from the MinApp.Demo.Backend folder
-            // In Release project, you should have the Build to copy the end folder (and run script, for example, Node, Babel etc)
 #if DEBUG
             var uiFolder = @".\..\..\..\MinApp.Demo.Backend\UIDev";
 #else
@@ -68,6 +63,8 @@ This is the `Startup()` code:
 
 Here, we use the #if pre-compile directives to ease the development process. During development, you want to use a static port and View (actually just files) folder.
 
+On Release, you will need that UI folder copied as well as some script like Node, Babel, polyfill etc...).
+
 For more information about the [MvcServer, check this article](https://github.com/datvm/MinApp/wiki/The-MvcServer).
 
 ## Shutdown
@@ -81,3 +78,37 @@ You should perform your logic on shutting down the app here. For the example, I 
         }
 ```
 
+# The UI/Views folder
+
+The UI folder is actually just a folder for the server to serve as static files. There will be `.html`, `.css` and `.js` and other kinds of files like images. All path should be absolute from the root (for example, `/css/bootstrap.css`).
+
+In the Demo, I have [jQuery](https://jquery.com/), [Bootstrap](https://getbootstrap.com/) and [FontAwesome](https://fontawesome.com/) available. You can also use your favorite frameworks like Angular or React or Aurelia.
+
+The entry point should be index.html (the `MvcServer` will automatically find `index.html` if there is no other path registered before it).
+
+```
+<!DOCTYPE HTML>
+<html oncontextmenu="return false;" ondragstart="return false;">
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=10">
+    <title></title>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="cache-control" content="no-cache">
+
+    <link rel="stylesheet" href="/lib/fontawesome/css/font-awesome.min.css" />
+    <link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css" />
+
+    <link rel="stylesheet" href="/css/site.min.css" />
+</head>
+<body>
+
+    <!-- Other HTML UI code -->
+
+    <script src="/lib/polyfill/polyfill.min.js"></script>
+    <script src="/lib/jquery/jquery-3.3.1.min.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
+```
