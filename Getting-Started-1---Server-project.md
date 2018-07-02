@@ -8,7 +8,7 @@ You only need to install [`MinApp` Nuget package](https://www.nuget.org/packages
 
 `> Install-Package MinApp`
 
-## The Entry
+# The Entry
 
 This will be the startup (and exit) entry of your program. It is simply a static class to be called by the consumers later. I usually use the name `AppCore` for this class.
 
@@ -40,7 +40,7 @@ This will be the startup (and exit) entry of your program. It is simply a static
 
 Sometimes you may need to access the `RootUri` property of the Server. However to save time, you may not need to reference `MinApp` package in other project, and the properties of `MvcServer` will not be available.
 
-## Startup
+# Startup
 
 This is the `Startup()` code:
 
@@ -67,7 +67,7 @@ On Release, you will need that UI folder copied as well as some script like Node
 
 For more information about the [MvcServer, check this article](https://github.com/datvm/MinApp/wiki/The-MvcServer).
 
-## Shutdown
+# Shutdown
 
 You should perform your logic on shutting down the app here. For the example, I do not need anything there, so simply just `Dispose` the server:
 
@@ -112,3 +112,50 @@ The entry point should be index.html (the `MvcServer` will automatically find `i
 </body>
 </html>
 ```
+
+# Controllers
+
+Now you already have a Web Application, but if you need processing or accessing native/.NET API, you will need to "contact" with the "server". In doing so, we use the `Controller`s.
+
+Usually we group `Controller` classes in a folder named `Controllers`. For example, create `DialogController` with the following code:
+
+```
+    public class DialogController : ApiController
+    {
+
+        [Route("dialog/open")]
+        public async Task<IActionResult> OpenFileDialog(string filter, bool? allowMultiple)
+        {
+            string[] result = null;
+
+            // The Windows Dialog UI requires STA thread
+            await this.RunInSTAThread(() =>
+            {
+                // Feel free to use System.Windows.Forms, this is end user's machine
+                var diagOpen = new OpenFileDialog();
+
+                if (!string.IsNullOrEmpty(filter))
+                {
+                    diagOpen.Filter = filter;
+                }
+
+                if (allowMultiple == true)
+                {
+                    diagOpen.Multiselect = true;
+                }
+
+                diagOpen.ShowDialog();
+
+                result = diagOpen.FileNames;
+            });
+
+            return this.Json(result);
+        }
+    }
+```
+
+Note the class derives from `ApiController` (from `MinApp.Actions` namespace). This is to marked for the server to know that you are going to access this code from the Web UI.
+
+The Action must returns an `IActionResult` or `void`. The `async` versions are also allowed. For more information, read [the article on `MvcServer`](https://github.com/datvm/MinApp/wiki/The-MvcServer).
+
+NOTE: Unlike ASP.NET MVC, Actions **MUST** be decorated with a `RouteAttribute` with a path for it to be available.
